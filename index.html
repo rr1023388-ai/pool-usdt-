@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pool Miner USDT — PMU</title>
+  <meta name="theme-color" content="#0b0e14" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bgBase: '#0b0e14',
+            bgCard: '#141923',
+            bgCardHover: '#1a212e',
+            usdt: '#26a17b',
+            usdtLight: '#34d399',
+            gold: '#f59e0b',
+            cyanAccent: '#22d3ee'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #263042; border-radius: 9999px; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out; }
+    .safe-pb { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="min-h-screen bg-bgBase text-slate-100 antialiased selection:bg-usdt/30 selection:text-white">
+
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- LOGIN / REGISTRO -->
+  <section id="authView" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+    <div class="absolute -top-32 -left-24 w-72 h-72 bg-usdt/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-24 w-72 h-72 bg-cyanAccent/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-sm space-y-6 relative z-10 animate-fade">
+      <div class="text-center space-y-2.5">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-usdt to-emerald-800 flex items-center justify-center shadow-xl shadow-usdt/25 border border-emerald-400/25">
+          <span class="font-extrabold text-lg tracking-tight text-white">PMU</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">Pool Miner USDT</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Minería en la nube · Red BEP-20 (BSC)</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 shadow-2xl space-y-5">
+        <div class="grid grid-cols-2 bg-bgBase rounded-2xl p-1 border border-slate-800">
+          <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold transition bg-usdt text-white shadow">
+            Iniciar sesión
+          </button>
+          <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-slate-200">
+            Registrarse
+          </button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Correo electrónico</label>
+            <input id="loginEmail" type="email" required placeholder="tu@correo.com"
+              class="w-full rounded-xl bg-bgBase border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-usdt transition" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Contraseña</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••"
+              class="w-full rounded-xl bg-bgBase border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-usdt transition" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-usdt hover:bg-emerald-600 text-white text-sm font-bold transition shadow-lg shadow-usdt/20">
+            Entrar a mi cuenta
+          </button>
+        </form>
+
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Correo electrónico</label>
+            <input id="regEmail" type="email" required placeholder="tu@correo.com"
+              class="w-full rounded-xl bg-bgBase border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-usdt transition" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Contraseña</label>
+            <input id="regPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+              class="w-full rounded-xl bg-bgBase border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-usdt transition" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Repetir contraseña</label>
+            <input id="regPasswordConfirm" type="password" required minlength="6" placeholder="Repite tu contraseña"
+              class="w-full rounded-xl bg-bgBase border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-usdt transition" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-usdt hover:bg-emerald-600 text-white text-sm font-bold transition shadow-lg shadow-usdt/20">
+            Crear cuenta gratis
+          </button>
+        </form>
+      </div>
+
+      <div class="text-center">
+        <button type="button" onclick="copyText('@Solers_pro', 'Soporte Telegram @Solers_pro copiado')"
+          class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-usdtLight transition">
+          ¿Necesitas ayuda? Soporte Telegram: @Solers_pro
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div id="appShell" class="hidden mx-auto min-h-screen w-full max-w-md md:max-w-2xl lg:max-w-4xl flex flex-col relative">
+
+    <!-- MANTENIMIENTO -->
+    <section id="maintenanceOverlay" class="hidden fixed inset-0 z-50 bg-bgBase/98 backdrop-blur-md flex items-center justify-center p-5">
+      <div class="w-full max-w-md rounded-3xl bg-bgCard border border-gold/40 p-6 text-center space-y-4 shadow-2xl animate-fade">
+        <span id="maintVersionBadge" class="text-[10px] font-bold uppercase tracking-widest text-gold bg-gold/10 px-2.5 py-0.5 rounded-full border border-gold/25">PWA v1.0</span>
+        <h2 class="text-xl font-extrabold text-white mt-2">Plataforma actualizándose</h2>
+        <p id="maintEtaText" class="text-sm font-semibold text-usdtLight mt-1">Volveremos en aprox. 15 minutos</p>
+        <div class="rounded-2xl bg-bgBase border border-slate-800 p-3.5 text-left">
+          <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Notas / Estado de actualización</p>
+          <p id="maintNoteText" class="text-xs text-slate-200 font-mono whitespace-pre-wrap leading-relaxed"></p>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button type="button" onclick="copyText('@Solers_pro', 'Usuario @Solers_pro copiado')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">Soporte @Solers_pro</button>
+          <button type="button" onclick="logout()" class="px-4 py-2 rounded-xl bg-bgBase border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition">Cerrar sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-bgBase/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-usdt to-emerald-800 flex items-center justify-center shadow-lg shadow-usdt/20 border border-emerald-400/20">
+          <span class="font-extrabold text-xs tracking-tight text-white">PMU</span>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight text-white">Pool Miner USDT</h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-usdt pulse-dot"></span>
+            <span id="headerStatusText">Red BEP-20 · En línea</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminHeaderControls" class="hidden items-center gap-2">
+        <span id="adminHeaderVersion" class="text-[10px] font-bold font-mono px-2 py-1 rounded-lg bg-bgCard border border-slate-700 text-usdtLight">v1.0</span>
+        <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-red-950/50 border-red-500/40 hover:bg-red-900/60 text-red-200">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- VISTA USUARIO -->
+    <main id="userView" class="hidden flex-1 px-4 pt-4 safe-pb space-y-4">
+      <section id="tab-panel" class="space-y-4 animate-fade">
+        <div class="rounded-2xl bg-gradient-to-r from-usdt/15 via-bgCard to-cyanAccent/10 border border-usdt/30 p-3.5">
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-usdtLight">Aviso del sistema</p>
+          <p id="globalNoticeText" class="text-xs text-slate-200 mt-0.5 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-b from-[#17222c] to-bgCard border border-slate-700/60 p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Saldo total minado</span>
+            <span id="liveSpeedBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-usdt/15 text-usdtLight border border-usdt/30">0 MH/s</span>
+          </div>
+          <div>
+            <span id="liveBalance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">0.000000</span>
+            <span class="text-sm font-bold text-usdtLight ml-1">USDT</span>
+            <p id="liveBalanceHint" class="text-xs text-slate-400 mt-1">≈ $0.00 USD · Red BEP-20 (BSC)</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-bgBase/70 border border-slate-800 p-3">
+              <p class="text-[10px] text-slate-400">Generado hoy</p>
+              <p id="cardToday" class="text-xs sm:text-sm font-bold text-usdtLight mt-1 tabular-nums">+0.0000</p>
+            </div>
+            <div class="rounded-2xl bg-bgBase/70 border border-slate-800 p-3">
+              <p class="text-[10px] text-slate-400">Pendiente</p>
+              <p id="cardPending" class="text-xs sm:text-sm font-bold text-gold mt-1 tabular-nums">0.0000</p>
+            </div>
+            <div class="rounded-2xl bg-bgBase/70 border border-slate-800 p-3">
+              <p class="text-[10px] text-slate-400">Pagado</p>
+              <p id="cardPaid" class="text-xs sm:text-sm font-bold text-white mt-1 tabular-nums">0.0000</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-bgBase/80 border border-slate-800/90 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400">Tiempo restante (Mín. 1.00 USDT)</span>
+              <span id="countdownTimer" class="text-sm font-extrabold text-white tabular-nums">00d 00:00:00</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-bgCard overflow-hidden">
+              <div id="panelProgressBar" class="h-full bg-gradient-to-r from-usdt to-cyanAccent" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="switchTab('retiros')" class="py-2.5 rounded-xl bg-usdt text-white text-xs font-bold">Retirar</button>
+            <button type="button" onclick="switchTab('retiros')" class="py-2.5 rounded-xl bg-bgCard border border-slate-700 text-slate-200 text-xs font-semibold">Historial</button>
+            <button type="button" onclick="switchTab('plan')" class="py-2.5 rounded-xl bg-bgCard border border-slate-700 text-slate-200 text-xs font-semibold">Planes</button>
+          </div>
+        </div>
+        <div id="activePlanCard" class="rounded-3xl bg-bgCard border border-slate-800 p-5"></div>
+      </section>
+
+      <section id="tab-plan" class="hidden space-y-4 animate-fade">
+        <h2 class="text-lg font-extrabold text-white">Planes en USDT</h2>
+        <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="tab-retiros" class="hidden space-y-4 animate-fade">
+        <h2 class="text-lg font-extrabold text-white">Retiros y Extracto</h2>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Disponible</p><p id="withdrawAvailable" class="text-sm font-extrabold text-white mt-1">0.0000</p></div>
+          <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Pendiente</p><p id="withdrawPending" class="text-sm font-extrabold text-gold mt-1">0.0000</p></div>
+          <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Pagado</p><p id="withdrawPaid" class="text-sm font-extrabold text-usdtLight mt-1">0.0000</p></div>
+        </div>
+        <div id="withdrawBox" class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3"></div>
+        <div class="rounded-3xl bg-bgCard border border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <p id="chartSubtitle" class="text-xs text-slate-400">Últimos 7 días (USDT)</p>
+            <div class="flex gap-1">
+              <button type="button" onclick="setChartRange(7)" data-range="7" class="chart-range-btn px-2 py-1 text-[11px] rounded-lg bg-usdt text-white">7D</button>
+              <button type="button" onclick="setChartRange(14)" data-range="14" class="chart-range-btn px-2 py-1 text-[11px] rounded-lg text-slate-400">14D</button>
+              <button type="button" onclick="setChartRange(30)" data-range="30" class="chart-range-btn px-2 py-1 text-[11px] rounded-lg text-slate-400">30D</button>
+            </div>
+          </div>
+          <div id="dailyChart" class="w-full h-36 flex items-end gap-1.5 pt-3"></div>
+        </div>
+        <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-white">Extracto</h3>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setHistoryFilter('todas')" data-filter="todas" class="hist-filter-btn px-2 py-1 rounded-lg text-[11px] bg-usdt text-white">Todas</button>
+              <button type="button" onclick="setHistoryFilter('retiros')" data-filter="retiros" class="hist-filter-btn px-2 py-1 rounded-lg text-[11px] bg-bgBase text-slate-400">Retiros</button>
+              <button type="button" onclick="setHistoryFilter('planes')" data-filter="planes" class="hist-filter-btn px-2 py-1 rounded-lg text-[11px] bg-bgBase text-slate-400">Planes</button>
+            </div>
+          </div>
+          <div id="historyList" class="divide-y divide-slate-800/80"></div>
+        </div>
+      </section>
+
+      <section id="tab-cuenta" class="hidden space-y-4 animate-fade">
+        <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-2">
+          <p id="accEmail" class="text-sm font-bold text-white"></p>
+          <div class="flex gap-2 flex-wrap">
+            <span id="accPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-usdt/15 text-usdtLight">Sin plan</span>
+            <span id="accStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">En espera</span>
+            <span id="accId" class="text-[10px] text-slate-500">ID: #000</span>
+          </div>
+          <p id="accPwaVersion" class="text-[11px] font-mono text-slate-400 pt-2">Versión PWA: v1.0</p>
+          <button type="button" onclick="logout()" class="mt-3 w-full py-2.5 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs font-bold">Cerrar sesión</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA ADMIN -->
+    <main id="adminView" class="hidden flex-1 px-4 pt-4 pb-10 space-y-5 animate-fade">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-gold bg-gold/10 px-2 py-0.5 rounded-full border border-gold/25">Panel Privado</span>
+        <h2 class="text-xl font-extrabold text-white mt-1">Panel de Administrador</h2>
+      </div>
+      <div id="adminStats" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+
+      <div class="rounded-3xl bg-bgCard border border-gold/35 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Modo "Actualizándose"</h3>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="maintToggle" type="checkbox" onchange="toggleMaintenanceMode(this.checked)" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-gold relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+            <span id="maintToggleLabel" class="text-xs font-bold text-slate-300">OFF</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input id="maintEtaInput" type="text" placeholder="Ej: 15 minutos" class="rounded-xl bg-bgBase border border-slate-700 px-3 py-2 text-xs text-white" />
+          <div class="flex gap-2">
+            <input id="maintVersionInput" type="text" class="flex-1 rounded-xl bg-bgBase border border-slate-700 px-3 py-2 text-xs text-usdtLight font-mono" />
+            <button type="button" onclick="bumpPwaVersion()" class="px-3 py-2 rounded-xl bg-bgBase border border-slate-700 text-xs font-bold text-white">+0.1</button>
+          </div>
+        </div>
+        <textarea id="maintNoteInput" rows="2" placeholder="Notas de actualización..." class="w-full rounded-xl bg-bgBase border border-slate-700 px-3 py-2 text-xs text-white font-mono"></textarea>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" onclick="publishMaintenanceUpdate()" class="px-4 py-2 rounded-xl bg-gold text-slate-950 text-xs font-extrabold">Publicar actualización</button>
+          <button type="button" onclick="toggleMaintenanceMode(false, true)" class="px-4 py-2 rounded-xl bg-bgBase border border-slate-700 text-slate-200 text-xs font-semibold">Reabrir plataforma</button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Compras pendientes</h3>
+          <span id="badgePendingPurchases" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold/15 text-gold">0</span>
+        </div>
+        <div id="adminPendingPurchases" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Planes activos</h3>
+          <span id="badgeActivePlans" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-usdt/15 text-usdtLight">0</span>
+        </div>
+        <div id="adminActivePlans" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Cola de retiros</h3>
+          <span id="badgePendingWithdrawals" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyanAccent/15 text-cyanAccent">0</span>
+        </div>
+        <div id="adminWithdrawals" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-3xl bg-bgCard border border-slate-800 p-5 space-y-3">
+        <h3 class="text-sm font-bold text-white">Configuración global</h3>
+        <input id="adminWalletInput" type="text" oninput="validateAdminWalletInput()" placeholder="0x... (42 caracteres, red BEP-20)" class="w-full rounded-xl bg-bgBase border border-slate-700 px-3 py-2.5 text-xs text-white font-mono" />
+        <div id="adminWalletBadge" class="text-[11px] font-semibold"></div>
+        <textarea id="adminNoticeInput" rows="2" class="w-full rounded-xl bg-bgBase border border-slate-700 px-3 py-2.5 text-xs text-white"></textarea>
+        <button type="button" onclick="saveAdminConfig()" class="px-4 py-2.5 rounded-xl bg-usdt text-white text-xs font-bold">Guardar configuración</button>
+      </div>
+    </main>
+
+    <!-- NAV INFERIOR -->
+    <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl lg:max-w-4xl z-30 bg-[#0d1118]/95 backdrop-blur-lg border-t border-slate-800/90 px-2 py-2 flex items-center justify-around">
+      <button type="button" onclick="switchTab('panel')" data-tab="panel" class="nav-btn text-xs font-semibold px-3 py-1.5 text-usdtLight">Panel</button>
+      <button type="button" onclick="switchTab('plan')" data-tab="plan" class="nav-btn text-xs font-semibold px-3 py-1.5 text-slate-400">Plan</button>
+      <button type="button" onclick="switchTab('retiros')" data-tab="retiros" class="nav-btn text-xs font-semibold px-3 py-1.5 text-slate-400">Retiros</button>
+      <button type="button" onclick="switchTab('cuenta')" data-tab="cuenta" class="nav-btn text-xs font-semibold px-3 py-1.5 text-slate-400">Cuenta</button>
+    </nav>
+  </div>
+
+  <!-- MODAL COMPRA -->
+  <div id="buyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-bgCard border border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between">
+        <h3 id="buyModalTitle" class="text-base font-extrabold text-white">Adquirir Plan</h3>
+        <button type="button" onclick="closeBuyModal()" class="w-8 h-8 rounded-full bg-bgBase border border-slate-700 text-slate-300">✕</button>
+      </div>
+      <div class="rounded-2xl bg-bgBase border border-slate-800 p-3.5 space-y-1.5 text-xs">
+        <div class="flex justify-between"><span class="text-slate-400">Monto:</span><span id="buyModalPrice" class="font-bold text-usdtLight">0.00 USDT</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Total 30 días:</span><span id="buyModalTotal" class="font-bold text-white">0.00 USDT</span></div>
+      </div>
+      <div class="flex gap-2">
+        <input id="buyModalWallet" type="text" readonly class="flex-1 rounded-xl bg-bgBase border border-slate-700 px-3 py-2 text-[11px] font-mono text-slate-200" />
+        <button type="button" onclick="copyText(document.getElementById('buyModalWallet').value, 'Dirección BEP-20 copiada')" class="px-3 py-2 rounded-xl bg-usdt text-white text-xs font-bold">Copiar</button>
+      </div>
+      <button id="btnShowProofForm" type="button" onclick="toggleProofForm(true)" class="w-full py-3 rounded-xl bg-usdt text-white text-sm font-bold">Ya transferí</button>
+      <div id="proofForm" class="hidden space-y-3 pt-2 border-t border-slate-800">
+        <input id="proofImageInput" type="file" accept="image/*" class="w-full text-xs text-slate-400" />
+        <img id="proofPreview" class="hidden rounded-xl max-h-36 border border-slate-700 object-contain" alt="Vista previa" />
+        <input id="proofTxidInput" type="text" placeholder="Hash / TXID (0x...)" class="w-full rounded-xl bg-bgBase border border-slate-700 px-3 py-2.5 text-xs text-white font-mono" />
+        <button type="button" onclick="submitPurchaseProof()" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Enviar comprobante</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="imgModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="imgModalSrc" class="max-w-full max-h-[85vh] rounded-2xl border border-slate-700" alt="Comprobante" />
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pmu_prod_state_v1';
+    const SESSION_KEY = 'pmu_prod_session_v1';
+    const ADMIN_EMAIL = 'brayansosasoler@gmail.com';
+    const ADMIN_PASS = 'Soler@1234';
+    const DEFAULT_WALLET = '0x0Fe3b9B2BDFF10436644E3eCC9a05d00D12d29CC';
+    const BEP20_REGEX = /^0x[a-fA-F0-9]{40}$/;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const PLAN_DURATION_MS = 30 * DAY_MS;
+
+    const SERVER_BASE_EPOCH = Date.now();
+    const MONOTONIC_BASE = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+    function serverNow() {
+      return (typeof performance !== 'undefined' && performance.now)
+        ? SERVER_BASE_EPOCH + (performance.now() - MONOTONIC_BASE)
+        : Date.now();
+    }
+
+    const PLANS = [
+      { id: 'inicio', name: 'Plan Inicio', price: 1, hashrate: 1, daily: 0.04, total: 1.20, tag: 'Poco capital' },
+      { id: 'basico', name: 'Plan Básico', price: 5, hashrate: 3, daily: 0.20, total: 6.00, tag: 'Accesible' },
+      { id: 'v1', name: 'Plan v1', price: 10, hashrate: 5, daily: 0.40, total: 12.00 },
+      { id: 'v2', name: 'Plan v2', price: 25, hashrate: 15, daily: 1.05, total: 31.50 },
+      { id: 'v3', name: 'Plan v3', price: 50, hashrate: 35, daily: 2.20, total: 66.00, tag: 'Popular' },
+      { id: 'v4', name: 'Plan v4', price: 100, hashrate: 80, daily: 4.60, total: 138.00 },
+      { id: 'v5', name: 'Plan v5', price: 250, hashrate: 220, daily: 12.00, total: 360.00, tag: 'VIP' }
+    ];
+
+    function getDefaultState() {
+      return {
+        config: {
+          wallet: DEFAULT_WALLET,
+          notice: '¡Bienvenidos a Pool Miner USDT (PMU)! Red BEP-20 (BSC) · Soporte: @Solers_pro.',
+          maintenance: false,
+          maintenanceEta: '15 minutos',
+          maintenanceNote: 'Optimizando nodos de minería en la nube BEP-20.',
+          pwaVersion: 'v1.0'
+        },
+        users: [],
+        purchaseRequests: [],
+        withdrawRequests: [],
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let session = loadSession();
+    let selectedPlanForBuy = null;
+    let uploadedProofBase64 = '';
+    let currentChartRange = 7;
+    let currentHistoryFilter = 'todas';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const def = getDefaultState();
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign({}, def, parsed);
+        merged.config = Object.assign({}, def.config, parsed.config || {});
+        if (!BEP20_REGEX.test(merged.config.wallet || '')) {
+          merged.config.wallet = DEFAULT_WALLET;
+        }
+        return merged;
+      } catch { return getDefaultState(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { showToast('No se pudo guardar en almacenamiento local', 'error'); }
+    }
+    function loadSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+      catch { return null; }
+    }
+    function saveSession(data) {
+      session = data;
+      if (data) localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      else localStorage.removeItem(SESSION_KEY);
+    }
+    function getCurrentUser() {
+      if (!session || session.role !== 'user') return null;
+      return state.users.find(u => u.id === session.userId) || null;
+    }
+    function getPlan(id) { return PLANS.find(p => p.id === id) || null; }
+
+    function getUserMinedNow(user) {
+      if (!user || !user.activePlanId || !user.planStart || !user.planEnd) return user?.baseMined || 0;
+      const plan = getPlan(user.activePlanId);
+      if (!plan) return 0;
+      const elapsed = Math.max(0, Math.min(serverNow(), user.planEnd) - user.planStart);
+      return (elapsed / Math.max(1, user.planEnd - user.planStart)) * plan.total;
+    }
+
+    function getTodayGenerated(user) {
+      if (!user || !user.activePlanId || user.status !== 'active') return 0;
+      const plan = getPlan(user.activePlanId);
+      if (!plan) return 0;
+      const nowMs = serverNow();
+      const now = new Date(nowMs);
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const frac = Math.min(1, Math.max(0.01, (nowMs - Math.max(startOfDay, user.planStart || startOfDay)) / DAY_MS));
+      return plan.daily * frac;
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return '00d 00:00:00';
+      const d = Math.floor(ms / DAY_MS);
+      const h = Math.floor((ms % DAY_MS) / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d)}d ${p(h)}:${p(m)}:${p(s)}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const d = document.createElement('div');
+      const cls = type === 'error' ? 'bg-red-950/95 border-red-500/50 text-red-100'
+        : type === 'warn' ? 'bg-amber-950/95 border-amber-500/50 text-amber-100'
+        : 'bg-emerald-950/95 border-usdt/60 text-emerald-100';
+      d.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-xl ${cls} animate-fade`;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3200);
+    }
+
+    function copyText(text, label = 'Copiado') {
+      if (!text) return showToast('No hay texto para copiar', 'warn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); showToast(label); } catch { showToast('No se pudo copiar', 'error'); }
+      document.body.removeChild(el);
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authTabLogin').className = `py-2 rounded-xl text-xs font-bold transition ${isLogin ? 'bg-usdt text-white shadow' : 'text-slate-400'}`;
+      document.getElementById('authTabRegister').className = `py-2 rounded-xl text-xs font-bold transition ${!isLogin ? 'bg-usdt text-white shadow' : 'text-slate-400'}`;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      if (email.toLowerCase() === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        saveSession({ role: 'admin', userId: null });
+        showToast('Bienvenido, Administrador');
+        routeView();
+        return;
+      }
+      const user = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+      if (!user) return showToast('Correo o contraseña incorrectos', 'error');
+      saveSession({ role: 'user', userId: user.id });
+      showToast('Sesión iniciada');
+      routeView();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regPasswordConfirm').value;
+      if (email.toLowerCase() === ADMIN_EMAIL) return showToast('Correo reservado', 'error');
+      if (pass !== confirm) return showToast('Las contraseñas no coinciden', 'warn');
+      if (state.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return showToast('Correo ya registrado', 'warn');
+      const newUser = {
+        id: state.users.reduce((m, u) => Math.max(m, u.id), 100) + 1,
+        email, password: pass, activePlanId: null, planStart: null, planEnd: null,
+        status: 'idle', paidTotal: 0, pendingWithdraw: 0, baseMined: 0
+      };
+      state.users.push(newUser);
+      saveState();
+      saveSession({ role: 'user', userId: newUser.id });
+      showToast('¡Cuenta creada!');
+      routeView();
+    }
+
+    function logout() {
+      saveSession(null);
+      document.getElementById('loginForm').reset();
+      document.getElementById('registerForm').reset();
+      switchAuthTab('login');
+      showToast('Sesión cerrada');
+      routeView();
+    }
+
+    function routeView() {
+      const authView = document.getElementById('authView');
+      const appShell = document.getElementById('appShell');
+      const userView = document.getElementById('userView');
+      const adminView = document.getElementById('adminView');
+      const bottomNav = document.getElementById('bottomNav');
+      const adminHeaderControls = document.getElementById('adminHeaderControls');
+      const maintOverlay = document.getElementById('maintenanceOverlay');
+
+      if (!session) {
+        authView.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        maintOverlay.classList.add('hidden');
+        return;
+      }
+      authView.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      if (session.role === 'admin') {
+        maintOverlay.classList.add('hidden');
+        userView.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        adminHeaderControls.classList.remove('hidden');
+        adminHeaderControls.classList.add('flex');
+        document.getElementById('adminHeaderVersion').textContent = state.config.pwaVersion || 'v1.0';
+        document.getElementById('headerStatusText').textContent = 'Modo Administrador Privado';
+        renderAdminPanel();
+      } else {
+        adminView.classList.add('hidden');
+        adminHeaderControls.classList.add('hidden');
+        adminHeaderControls.classList.remove('flex');
+        if (state.config.maintenance) {
+          userView.classList.add('hidden');
+          bottomNav.classList.add('hidden');
+          document.getElementById('maintVersionBadge').textContent = `PWA ${state.config.pwaVersion || 'v1.0'}`;
+          document.getElementById('maintEtaText').textContent = `Volveremos en aprox. ${state.config.maintenanceEta || 'unos minutos'}`;
+          document.getElementById('maintNoteText').textContent = state.config.maintenanceNote || '';
+          maintOverlay.classList.remove('hidden');
+          return;
+        }
+        maintOverlay.classList.add('hidden');
+        userView.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        renderAllUser();
+        switchTab('panel');
+      }
+    }
+
+    function switchTab(tabName) {
+      ['panel', 'plan', 'retiros', 'cuenta'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-usdtLight', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      if (tabName === 'retiros') { renderWithdrawView(); renderDailyChart(); renderHistory(); }
+      if (tabName === 'plan') renderPlans();
+      if (tabName === 'cuenta') renderAccount();
+    }
+
+    function renderPlans() {
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById('plansGrid').innerHTML = PLANS.map(p => `
+        <div class="rounded-3xl bg-bgCard border border-slate-800 p-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-white">${p.name}</h3>
+            ${p.tag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-usdt/15 text-usdtLight">${p.tag}</span>` : ''}
+          </div>
+          <p class="text-2xl font-extrabold text-white">${p.price.toFixed(2)} <span class="text-xs text-usdtLight">USDT</span></p>
+          <p class="text-xs text-slate-400">${p.hashrate} MH/s · ${p.daily.toFixed(2)}/día · Total ${p.total.toFixed(2)} USDT</p>
+          <button type="button" onclick="openBuyModal('${p.id}')" class="w-full py-2.5 rounded-xl bg-usdt text-white text-xs font-bold">Adquirir Plan</button>
+        </div>`).join('');
+    }
+
+    function openBuyModal(planId) {
+      if (!BEP20_REGEX.test(state.config.wallet || '')) {
+        return showToast('El administrador aún no configuró la wallet BEP-20.', 'warn');
+      }
+      selectedPlanForBuy = getPlan(planId);
+      if (!selectedPlanForBuy) return;
+      uploadedProofBase64 = '';
+      document.getElementById('buyModalTitle').textContent = `Adquirir ${selectedPlanForBuy.name}`;
+      document.getElementById('buyModalPrice').textContent = `${selectedPlanForBuy.price.toFixed(2)} USDT`;
+      document.getElementById('buyModalTotal').textContent = `${selectedPlanForBuy.total.toFixed(2)} USDT`;
+      document.getElementById('buyModalWallet').value = state.config.wallet;
+      document.getElementById('proofTxidInput').value = '';
+      document.getElementById('proofImageInput').value = '';
+      document.getElementById('proofPreview').classList.add('hidden');
+      toggleProofForm(false);
+      document.getElementById('buyModal').classList.remove('hidden');
+    }
+    function closeBuyModal() { document.getElementById('buyModal').classList.add('hidden'); }
+    function toggleProofForm(show) {
+      document.getElementById('proofForm').classList.toggle('hidden', !show);
+      document.getElementById('btnShowProofForm').classList.toggle('hidden', show);
+    }
+
+    document.getElementById('proofImageInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedProofBase64 = reader.result;
+        const img = document.getElementById('proofPreview');
+        img.src = uploadedProofBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function submitPurchaseProof() {
+      const txid = document.getElementById('proofTxidInput').value.trim();
+      if (!txid && !uploadedProofBase64) return showToast('Sube captura o escribe Hash/TXID', 'warn');
+      const user = getCurrentUser();
+      if (!user) return;
+      const now = serverNow();
+      state.purchaseRequests.unshift({
+        id: 'REQ-' + Math.floor(100 + Math.random() * 900),
+        userId: user.id, userEmail: user.email,
+        planId: selectedPlanForBuy.id, planName: selectedPlanForBuy.name,
+        amount: selectedPlanForBuy.price, txid, image: uploadedProofBase64,
+        createdAt: now, status: 'pending'
+      });
+      user.status = 'pending';
+      state.history.unshift({ id: 'H-' + Date.now(), userId: user.id, type: 'planes', title: `Solicitud: ${selectedPlanForBuy.name}`, amount: selectedPlanForBuy.price, sign: '-', date: now });
+      saveState();
+      closeBuyModal();
+      showToast('Comprobante enviado');
+      renderAllUser();
+    }
+
+    function renderPanelLive() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const plan = getPlan(user.activePlanId);
+      const mined = getUserMinedNow(user);
+      const today = getTodayGenerated(user);
+      const nowMs = serverNow();
+      const rem = user.planEnd ? Math.max(0, user.planEnd - nowMs) : 0;
+      const pct = (user.planStart && user.planEnd) ? Math.min(100, Math.max(0, ((nowMs - user.planStart) / (user.planEnd - user.planStart)) * 100)) : 0;
+
+      document.getElementById('globalNoticeText').textContent = state.config.notice;
+      document.getElementById('liveBalance').textContent = mined.toFixed(6);
+      document.getElementById('liveBalanceHint').textContent = `≈ $${mined.toFixed(2)} USD · Red BEP-20 (BSC)`;
+      document.getElementById('cardToday').textContent = `+${today.toFixed(4)}`;
+      document.getElementById('cardPending').textContent = (user.pendingWithdraw || 0).toFixed(4);
+      document.getElementById('cardPaid').textContent = (user.paidTotal || 0).toFixed(4);
+      document.getElementById('liveSpeedBadge').textContent = (plan && user.status === 'active') ? `${plan.hashrate} MH/s` : '0 MH/s';
+      document.getElementById('countdownTimer').textContent = formatCountdown(rem);
+      document.getElementById('panelProgressBar').style.width = `${pct.toFixed(1)}%`;
+      document.getElementById('activePlanCard').innerHTML = user.status === 'pending'
+        ? `<p class="text-xs text-gold font-semibold">Plan pendiente de verificación por el administrador.</p>`
+        : plan ? `<p class="text-sm font-bold text-white">${plan.name} · ${plan.daily.toFixed(2)} USDT/día</p>`
+        : `<p class="text-xs text-slate-400">Sin plan activo.</p>`;
+    }
+
+    function renderWithdrawView() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const mined = getUserMinedNow(user);
+      const rem = user.planEnd ? Math.max(0, user.planEnd - serverNow()) : 0;
+      const unlocked = Boolean(user.activePlanId) && rem <= 0 && mined >= 1;
+      document.getElementById('withdrawAvailable').textContent = `${mined.toFixed(4)} USDT`;
+      document.getElementById('withdrawPending').textContent = `${(user.pendingWithdraw || 0).toFixed(4)} USDT`;
+      document.getElementById('withdrawPaid').textContent = `${(user.paidTotal || 0).toFixed(4)} USDT`;
+      document.getElementById('withdrawBox').innerHTML = !unlocked
+        ? `<p class="text-xs text-slate-400">Retiro bloqueado hasta completar 30 días y alcanzar mínimo 1.00 USDT.</p>`
+        : `<input id="wdWalletInput" type="text" oninput="validateWithdrawWallet()" placeholder="0x... BEP-20" class="w-full rounded-xl bg-bgBase border border-slate-700 px-3 py-2.5 text-xs text-white font-mono" />
+           <div id="wdWalletValidation" class="hidden text-xs"></div>
+           <button id="wdSubmitBtn" disabled onclick="submitWithdrawRequest()" class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 text-sm font-bold">Solicitar retiro</button>`;
+    }
+
+    function validateWithdrawWallet() {
+      const input = document.getElementById('wdWalletInput');
+      const badge = document.getElementById('wdWalletValidation');
+      const btn = document.getElementById('wdSubmitBtn');
+      if (!input || !badge || !btn) return;
+      const ok = BEP20_REGEX.test(input.value.trim());
+      badge.className = ok ? 'text-xs text-usdtLight font-bold' : 'text-xs text-red-400 font-bold';
+      badge.textContent = ok ? '✓ Dirección BEP-20 válida' : '✕ Dirección BEP-20 inválida';
+      btn.disabled = !ok;
+      btn.className = ok ? 'w-full py-3 rounded-xl bg-usdt text-white text-sm font-bold' : 'w-full py-3 rounded-xl bg-slate-800 text-slate-500 text-sm font-bold';
+    }
+
+    function submitWithdrawRequest() {
+      const user = getCurrentUser();
+      const wallet = document.getElementById('wdWalletInput')?.value.trim() || '';
+      const amount = getUserMinedNow(user);
+      if (!user || !BEP20_REGEX.test(wallet) || amount < 1) return;
+      const now = serverNow();
+      state.withdrawRequests.unshift({ id: 'WD-' + Date.now(), userId: user.id, userEmail: user.email, amount, wallet, createdAt: now, status: 'pending' });
+      user.pendingWithdraw = (user.pendingWithdraw || 0) + amount;
+      user.activePlanId = null; user.planStart = null; user.planEnd = null; user.baseMined = 0; user.status = 'idle';
+      state.history.unshift({ id: 'H-' + Date.now(), userId: user.id, type: 'retiros', title: 'Retiro solicitado', amount, sign: '-', date: now });
+      saveState();
+      showToast('Retiro enviado');
+      renderAllUser();
+    }
+
+    function setChartRange(d) { currentChartRange = d; document.getElementById('chartSubtitle').textContent = `Últimos ${d} días (USDT)`; renderDailyChart(); }
+    function renderDailyChart() {
+      const el = document.getElementById('dailyChart');
+      const user = getCurrentUser();
+      const plan = user ? getPlan(user.activePlanId) : null;
+      if (!plan || user.status !== 'active') { el.innerHTML = `<div class="w-full text-center text-xs text-slate-500">Sin minería activa.</div>`; return; }
+      const bars = Array.from({ length: currentChartRange }, (_, i) => plan.daily * (0.75 + ((Math.sin(i * 1.4) + 1) / 2) * 0.35));
+      const max = Math.max(...bars, 0.1);
+      el.innerHTML = bars.map(v => `<div class="flex-1 bg-usdt/60 rounded-t-md" style="height:${Math.max(12, Math.round((v / max) * 100))}%"></div>`).join('');
+    }
+
+    function setHistoryFilter(f) { currentHistoryFilter = f; renderHistory(); }
+    function renderHistory() {
+      const user = getCurrentUser();
+      const list = document.getElementById('historyList');
+      if (!user) return;
+      const items = state.history.filter(h => h.userId === user.id && (currentHistoryFilter === 'todas' || h.type === currentHistoryFilter));
+      list.innerHTML = items.length ? items.map(h => `<div class="py-2.5 flex justify-between text-xs"><span>${h.title}</span><span class="font-bold text-usdtLight">${h.sign}${h.amount.toFixed(2)}</span></div>`).join('') : `<p class="text-xs text-slate-500 py-3 text-center">Sin movimientos.</p>`;
+    }
+
+    function renderAccount() {
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById('accEmail').textContent = user.email;
+      document.getElementById('accId').textContent = `ID: #${user.id}`;
+      document.getElementById('accPlanBadge').textContent = getPlan(user.activePlanId)?.name || 'Sin plan';
+      document.getElementById('accStatusBadge').textContent = user.status;
+      document.getElementById('accPwaVersion').textContent = `Versión PWA: ${state.config.pwaVersion || 'v1.0'}`;
+    }
+
+    function renderAllUser() { renderPanelLive(); renderPlans(); renderWithdrawView(); renderDailyChart(); renderHistory(); renderAccount(); }
+
+    function renderAdminPanel() {
+      const pendingPurchases = state.purchaseRequests.filter(r => r.status === 'pending');
+      const pendingWithdraws = state.withdrawRequests.filter(w => w.status === 'pending');
+      const activeUsers = state.users.filter(u => u.status === 'active');
+      const totalCollected = state.purchaseRequests.filter(r => r.status === 'approved').reduce((a, r) => a + r.amount, 0);
+
+      document.getElementById('adminStats').innerHTML = `
+        <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Usuarios</p><p class="text-lg font-extrabold text-white">${state.users.length}</p></div>
+        <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Activos</p><p class="text-lg font-extrabold text-usdtLight">${activeUsers.length}</p></div>
+        <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Pendientes</p><p class="text-lg font-extrabold text-gold">${pendingPurchases.length}</p></div>
+        <div class="rounded-2xl bg-bgCard border border-slate-800 p-3.5"><p class="text-[11px] text-slate-400">Recaudado</p><p class="text-lg font-extrabold text-white">${totalCollected.toFixed(2)}</p></div>`;
+
+      document.getElementById('badgePendingPurchases').textContent = pendingPurchases.length;
+      document.getElementById('badgeActivePlans').textContent = activeUsers.length;
+      document.getElementById('badgePendingWithdrawals').textContent = pendingWithdraws.length;
+
+      document.getElementById('maintToggle').checked = Boolean(state.config.maintenance);
+      document.getElementById('maintToggleLabel').textContent = state.config.maintenance ? 'ON' : 'OFF';
+      document.getElementById('maintEtaInput').value = state.config.maintenanceEta || '';
+      document.getElementById('maintVersionInput').value = state.config.pwaVersion || 'v1.0';
+      document.getElementById('maintNoteInput').value = state.config.maintenanceNote || '';
+      document.getElementById('adminWalletInput').value = state.config.wallet || '';
+      document.getElementById('adminNoticeInput').value = state.config.notice || '';
+      validateAdminWalletInput();
+
+      document.getElementById('adminPendingPurchases').innerHTML = pendingPurchases.length ? pendingPurchases.map(r => `
+        <div class="rounded-2xl bg-bgBase border border-slate-800 p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between"><strong class="text-white">${r.userEmail}</strong><span class="text-usdtLight font-bold">${r.planName} (${r.amount} USDT)</span></div>
+          ${r.txid ? `<p class="font-mono text-slate-400 break-all">TXID: ${r.txid}</p>` : ''}
+          ${r.image ? `<img src="${r.image}" onclick="openImgModal('${r.image}')" class="max-h-28 rounded-lg cursor-pointer" alt="Comprobante" />` : ''}
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="approvePurchase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-usdt text-white font-bold">Aprobar</button>
+            <button type="button" onclick="rejectPurchase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-red-950 text-red-200 border border-red-500/40 font-bold">Rechazar</button>
+          </div>
+        </div>`).join('') : `<p class="text-xs text-slate-500">Sin compras pendientes.</p>`;
+
+      document.getElementById('adminActivePlans').innerHTML = activeUsers.length ? activeUsers.map(u => {
+        const plan = getPlan(u.activePlanId);
+        const rem = u.planEnd ? Math.max(0, u.planEnd - serverNow()) : 0;
+        return `<div class="rounded-2xl bg-bgBase border border-slate-800 p-3 flex justify-between items-center text-xs">
+          <div><p class="font-bold text-white">${u.email}</p><p class="text-slate-400">${plan?.name || ''} · ${getUserMinedNow(u).toFixed(4)} USDT</p></div>
+          <span class="font-mono text-usdtLight">${formatCountdown(rem)}</span>
+        </div>`;
+      }).join('') : `<p class="text-xs text-slate-500">Sin planes activos.</p>`;
+
+      document.getElementById('adminWithdrawals').innerHTML = pendingWithdraws.length ? pendingWithdraws.map(w => `
+        <div class="rounded-2xl bg-bgBase border border-slate-800 p-3.5 space-y-2 text-xs">
+          <p class="font-bold text-white">${w.userEmail} · ${w.amount.toFixed(2)} USDT</p>
+          <p class="font-mono text-slate-400 break-all">${w.wallet}</p>
+          <button type="button" onclick="markWithdrawPaid('${w.id}')" class="px-3 py-1.5 rounded-lg bg-usdt text-white font-bold">Marcar pagado</button>
+        </div>`).join('') : `<p class="text-xs text-slate-500">Sin retiros pendientes.</p>`;
+    }
+
+    function openImgModal(src) {
+      document.getElementById('imgModalSrc').src = src;
+      document.getElementById('imgModal').classList.remove('hidden');
+    }
+
+    function approvePurchase(reqId) {
+      const req = state.purchaseRequests.find(r => r.id === reqId);
+      const user = req && state.users.find(u => u.id === req.userId);
+      if (!req || !user) return;
+      const now = serverNow();
+      req.status = 'approved';
+      user.activePlanId = req.planId;
+      user.planStart = now;
+      user.planEnd = now + PLAN_DURATION_MS;
+      user.status = 'active';
+      user.baseMined = 0;
+      saveState();
+      showToast('Plan activado');
+      renderAdminPanel();
+    }
+
+    function rejectPurchase(reqId) {
+      const req = state.purchaseRequests.find(r => r.id === reqId);
+      const user = req && state.users.find(u => u.id === req.userId);
+      if (!req) return;
+      req.status = 'rejected';
+      if (user && user.status === 'pending') user.status = 'idle';
+      saveState();
+      showToast('Compra rechazada', 'warn');
+      renderAdminPanel();
+    }
+
+    function markWithdrawPaid(wdId) {
+      const wd = state.withdrawRequests.find(w => w.id === wdId);
+      const user = wd && state.users.find(u => u.id === wd.userId);
+      if (!wd) return;
+      wd.status = 'paid';
+      if (user) {
+        user.pendingWithdraw = Math.max(0, (user.pendingWithdraw || 0) - wd.amount);
+        user.paidTotal = (user.paidTotal || 0) + wd.amount;
+      }
+      saveState();
+      showToast('Retiro marcado como pagado');
+      renderAdminPanel();
+    }
+
+    function validateAdminWalletInput() {
+      const val = document.getElementById('adminWalletInput').value.trim();
+      const badge = document.getElementById('adminWalletBadge');
+      if (!val) { badge.textContent = ''; return; }
+      const ok = BEP20_REGEX.test(val);
+      badge.className = ok ? 'text-[11px] font-bold text-usdtLight' : 'text-[11px] font-bold text-red-400';
+      badge.textContent = ok ? '✓ Wallet BEP-20 válida' : '✕ Debe empezar con 0x y tener 42 caracteres';
+    }
+
+    function saveAdminConfig() {
+      const wallet = document.getElementById('adminWalletInput').value.trim();
+      if (wallet && !BEP20_REGEX.test(wallet)) return showToast('Wallet BEP-20 inválida', 'error');
+      state.config.wallet = wallet;
+      state.config.notice = document.getElementById('adminNoticeInput').value.trim() || state.config.notice;
+      saveState();
+      showToast('Configuración guardada');
+    }
+
+    function toggleMaintenanceMode(enabled, saveNow = false) {
+      state.config.maintenance = Boolean(enabled);
+      if (saveNow) saveState();
+      document.getElementById('maintToggleLabel').textContent = state.config.maintenance ? 'ON' : 'OFF';
+      showToast(state.config.maintenance ? 'Mantenimiento ACTIVADO' : 'Plataforma reabierta');
+    }
+
+    function bumpPwaVersion() {
+      const cur = parseFloat((state.config.pwaVersion || 'v1.0').replace(/^v/i, '')) || 1.0;
+      state.config.pwaVersion = 'v' + (cur + 0.1).toFixed(1);
+      document.getElementById('maintVersionInput').value = state.config.pwaVersion;
+      document.getElementById('adminHeaderVersion').textContent = state.config.pwaVersion;
+      saveState();
+    }
+
+    function publishMaintenanceUpdate() {
+      state.config.maintenanceEta = document.getElementById('maintEtaInput').value.trim() || '15 minutos';
+      state.config.pwaVersion = document.getElementById('maintVersionInput').value.trim() || 'v1.0';
+      state.config.maintenanceNote = document.getElementById('maintNoteInput').value.trim() || '';
+      state.config.maintenance = true;
+      saveState();
+      renderAdminPanel();
+      showToast('Actualización publicada');
+    }
+
+    setInterval(() => {
+      if (session?.role === 'user' && !state.config.maintenance) renderPanelLive();
+      if (session?.role === 'admin') renderAdminPanel();
+    }, 1000);
+
+    routeView();
+  </script>
+</body>
+</html>
